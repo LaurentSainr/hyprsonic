@@ -1,0 +1,73 @@
+/* ~/.config/swaync/style.css — translucent and square. Colours from colors.css. */
+@import "colors.css";
+
+* {
+  font-family: "Inter", "Noto Sans", "Symbols Nerd Font", sans-serif;
+  font-size: 13px;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+  transition: background-color 110ms ease-out, border-color 110ms ease-out, color 110ms ease-out;
+}
+
+.blank-window { background: transparent; }
+
+.control-center {
+  background: @panel_bg;
+  border: 1px solid @border;
+  color: @fg;
+  padding: 6px;
+}
+.control-center-list { background: transparent; }
+.control-center .notification-row { background: transparent; }
+
+.widget-title { margin: 8px 10px 4px 10px; color: @fg; }
+.widget-title > label { font-size: 16px; font-weight: 700; }
+.widget-title > button {
+  background: @hover; color: @fg; border: 1px solid @border; padding: 3px 12px;
+}
+.widget-title > button:hover { background: @accent; color: #ffffff; }
+
+.widget-dnd { margin: 6px 10px; color: @fg; }
+.widget-dnd > switch { background: @hover; border: 1px solid @border; }
+.widget-dnd > switch:checked { background: @accent; }
+.widget-dnd > switch slider { background: @fg; border: none; }
+
+.widget-buttons-grid { background: transparent; padding: 4px; margin: 2px 6px; }
+.widget-buttons-grid > flowbox > flowboxchild > button {
+  background: @hover; color: @fg; border: 1px solid @border;
+  margin: 3px; padding: 14px 6px;
+}
+.widget-buttons-grid > flowbox > flowboxchild > button:hover { border-color: @accent; }
+.widget-buttons-grid > flowbox > flowboxchild > button:checked { background: @accent; color: #ffffff; border-color: @accent; }
+
+.widget-volume, .widget-backlight {
+  background: @hover; border: 1px solid @border; padding: 8px 12px; margin: 4px 10px; color: @fg;
+}
+scale trough { background: @border; min-height: 4px; border: none; }
+scale trough highlight { background: @accent; }
+scale slider { background: @fg; min-width: 14px; min-height: 14px; border: none; margin: -6px; }
+
+.widget-mpris { margin: 4px 10px; color: @fg; }
+.widget-mpris-player { background: @hover; border: 1px solid @border; padding: 8px; }
+.widget-mpris button { color: @fg; background: transparent; border: none; }
+
+/* notifications (popups and the list in the panel) */
+.notification-row { outline: none; padding: 4px 6px; background: transparent; }
+.notification-row:focus, .notification-row:hover { background: transparent; }
+.notification {
+  background: @panel_bg; border: 1px solid @border; margin: 2px 0; padding: 0;
+}
+.notification.critical { border-color: @urgent; }
+.notification-content { background: transparent; padding: 10px; }
+.notification-default-action, .notification-action {
+  background: transparent; border: none; color: @fg; padding: 0; margin: 0;
+}
+.notification-default-action:hover, .notification-action:hover { background: @hover; }
+.summary { color: @fg; font-weight: 700; }
+.time, .body { color: @dim; }
+.image { margin-right: 8px; }
+.close-button {
+  background: @hover; color: @fg; border: 1px solid @border; margin: 6px; padding: 0 4px;
+}
+.close-button:hover { background: @urgent; color: #ffffff; }
