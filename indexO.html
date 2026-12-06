@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="widtdh=device-width, initial-scale=1.0" />
+  <title>Rastislavson // hyprsonic</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            concorde: {
+              red: '#E11D48',
+              crimson: '#BE123C',
+              gold: '#F59E0B',
+              amber: '#D97706',
+              titanium: '#38BDF8',
+              slate: '#0B0F17',
+              panel: '#111827',
+              border: '#1F2937',
+              lightbg: '#F1F5F9',
+              lightpanel: '#FFFFFF',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --active-glow: rgba(245, 158, 11, 0.35);
+      --active-border: #F59E0B;
+      --accent-red: #E11D48;
+      --grid-color: rgba(148, 163, 184, 0.06);
+    }
+
+    html.light {
+      --active-glow: rgba(225, 29, 72, 0.22);
+      --active-border: #E11D48;
+      --grid-color: rgba(15, 23, 42, 0.05);
+    }
+
+    body {
+      background-image: 
+        radial-gradient(circle at 85% 15%, rgba(225, 29, 72, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 15% 85%, rgba(245, 158, 11, 0.07) 0%, transparent 45%),
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /*tiling*/
+    .hypr-window {
+      border-radius: 12px;
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+      backdrop-filter: blur(12px);
+    }
+
+    html.dark .hypr-window {
+      background-color: rgba(15, 23, 42, 0.84);
+      border-color: rgba(51, 65, 85, 0.75);
+    }
+
+    html.light .hypr-window {
+      background-color: rgba(255, 255, 255, 0.92);
+      border-color: rgba(203, 213, 225, 0.95);
+    }
+
+    /* Hyprland Active Focused Pane */
+    .hypr-window.active-pane {
+      border-color: var(--active-border) !important;
+      box-shadow: 0 0 0 1px var(--active-border), 0 10px 30px -8px var(--active-glow);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(245, 158, 11, 0.6);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 dark:bg-[#090D16] dark:text-slate-100 light:bg-slate-100 light:text-slate-900 font-sans min-h-screen flex flex-col selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- waybar -->
+  <header class="sticky top-0 z-40 px-2.5 pt-2.5 pb-1.5">
+    <nav class="max-w-[1440px] mx-auto rounded-xl border border-slate-300/70 dark:border-slate-700/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md px-3 py-1.5 shadow-lg flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+      
+      <!-- Rofi a ws -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button onclick="toggleRofi()" title="Launch Rofi Command Palette (Ctrl+K or /)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold transition cursor-pointer shrink-0 shadow-sm">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21 3L3 10.5l7.5 2.5L13 20.5 21 3z"/>
+          </svg>
+          <span class="hidden sm:inline">ROFI</span>
+        </button>
+
+        <div class="h-4 w-[1px] bg-slate-300 dark:bg-slate-700 mx-0.5"></div>
+
+        <!--  pily -->
+        <button onclick="focusWindow('pane-about')" id="ws-about" class="ws-pill px-2.5 py-1 rounded-lg font-semibold transition bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40 shrink-0">
+          [ 1: ABOUT ]
+        </button>
+        <button onclick="focusWindow('pane-repos')" id="ws-repos" class="ws-pill px-2.5 py-1 rounded-lg font-medium transition hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent shrink-0">
+          [ 2: REPOS ]
+        </button>
+        <button onclick="focusWindow('pane-specs')" id="ws-specs" class="ws-pill px-2.5 py-1 rounded-lg font-medium transition hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent shrink-0">
+          [ 3: SPECS ]
+        </button>
+        <button onclick="focusWindow('pane-card')" id="ws-card" class="ws-pill px-2.5 py-1 rounded-lg font-medium transition hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent shrink-0">
+          [ 4: CARD ]
+        </button>
+        <button onclick="focusWindow('pane-music')" id="ws-music" class="ws-pill px-2.5 py-1 rounded-lg font-medium transition hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent shrink-0">
+          [ 5: YE ]
+        </button>
+        <button onclick="focusWindow('pane-synth')" id="ws-synth" class="ws-pill px-2.5 py-1 rounded-lg font-medium transition hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent shrink-0">
+          [ 6: SYNTH ]
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 ml-auto sm:ml-0">
+        <div class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 text-[11px]">
+          <span class="text-slate-600 dark:text-slate-300 font-semibold">IG: @Laurentsainr</span>
+        </div>
+
+        <button onclick="toggleLanguage()" id="lang-toggle-btn" title="Translate page / Preložiť do slovenčiny" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-sky-400 font-bold transition cursor-pointer">
+          <i class="fa-solid fa-language text-rose-500"></i>
+          <span id="lang-label" class="text-[11px]">EN</span>
+        </button>
+
+        <button onclick="toggleTheme()" id="theme-toggle-btn" title="Run ~/.config/hypr/scripts/theme.sh" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-amber-300 transition cursor-pointer">
+          <i id="theme-icon" class="fa-solid fa-moon"></i>
+          <span id="theme-label" class="hidden sm:inline text-[11px]">concorde-dark</span>
+        </button>
+
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-slate-100 dark:bg-slate-950 border border-slate-700 font-semibold">
+          <i class="fa-regular fa-clock text-rose-500"></i>
+          <span id="local-clock">10:00:00 CET</span>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <div id="hypr-toast" class="fixed bottom-4 right-4 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="flex items-center gap-3 px-4 py-3 rounded-xl bg-slate-900/95 dark:bg-slate-800/95 text-white border border-amber-500/60 shadow-2xl font-mono text-xs">
+      <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping"></span>
+      <span id="hypr-toast-msg">Notification</span>
+    </div>
+  </div>
+
+  <!-- hlavne hyprland -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto p-2.5 grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+
+    <div class="lg:col-span-5 flex flex-col gap-3">
+      
+      <!-- WINDOW 1: ABOUT ME -->
+      <section id="pane-about" onclick="focusWindow('pane-about')" class="hypr-window active-pane p-4 sm:p-5 flex flex-col gap-4">
+        <!--titlbar -->
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 font-mono text-xs">
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+            <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+            <span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+            <span class="ml-1 text-slate-500 dark:text-slate-400 font-semibold">kitty</span>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-bold">WS 1</span>
+        </div>
+
+        <!-- Terminal Prompt -->
+        <div class="font-mono text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-1.5 text-slate-500 dark:text-slate-400 mb-3">
+            <span class="text-emerald-600 dark:text-emerald-400 font-bold">rastislavson@concorde</span>
+            <span>~</span>
+            <span class="text-rose-500 font-bold">$</span>
+            <span class="text-slate-800 dark:text-slate-100 font-medium">neofetch</span>
+          </div>
+
+          <!-- concorde -->
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center bg-slate-100/80 dark:bg-slate-950/60 p-3.5 rounded-xl border border-slate-200/80 dark:border-slate-800/80">
+            <!-- Concord silueta -->
+            <div class="sm:col-span-4 flex flex-col items-center justify-center p-2">
+              <svg viewBox="0 0 140 140" class="w-28 h-28 drop-shadow-md" aria-label="Concorde Delta Silhouette">
+                <defs>
+                  <linearGradient id="concordeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#E11D48"/>
+                    <stop offset="55%" stop-color="#F59E0B"/>
+                    <stop offset="100%" stop-color="#38BDF8"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="70" cy="72" r="52" fill="none" stroke="currentColor" class="text-slate-300 dark:text-slate-700" stroke-width="1" stroke-dasharray="2 4"/>
+                <path d="M70 14 L74 44 L118 104 L118 112 L74 96 L72 122 L84 130 L56 130 L68 122 L66 96 L22 112 L22 104 L66 44 Z" fill="url(#concordeGrad)"/>
+                <line x1="70" y1="14" x2="70" y2="126" stroke="#FFFFFF" stroke-width="1.2" opacity="0.85"/>
+              </svg>
+              <span class="text-[10px] tracking-widest uppercase text-rose-500 font-bold mt-1">HYPRSONIC</span>
+            </div>
+
+            <!-- Neofetchspecs -->
+            <div class="sm:col-span-8 space-y-1.5 text-xs leading-relaxed">
+              <div><span class="text-rose-500 font-bold">USER  </span><span class="text-slate-400"> :: </span><span class="font-semibold">rastislavson</span></div>
+              <div><span class="text-amber-500 font-bold">HOST  </span><span class="text-slate-400"> :: </span><span>hyprsonic</span></div>
+              <div><span class="text-sky-500 font-bold">GITHUB</span><span class="text-slate-400"> :: </span><a href="https://github.com/Laurentsainr" target="_blank" rel="noopener" class="underline decoration-amber-500 hover:text-amber-400">@Laurentsainr</a></div>
+              <div><span class="text-emerald-500 font-bold">WM    </span><span class="text-slate-400"> :: </span><span>Hyprland</span></div>
+              <div><span class="text-purple-500 font-bold">BAR   </span><span class="text-slate-400"> :: </span><span>Waybar + Rofi + SwayNC</span></div>
+              <div><span class="text-rose-500 font-bold">THEME </span><span class="text-slate-400"> :: </span><span>hyprsonic</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- about -->
+        <div class="space-y-3 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          <p id="about-bio-text">
+            Servus, I'm <strong class="text-slate-900 dark:text-white font-semibold">Rastislavson</strong>. I make and edit software tools, larp Linux and hyprland, and maintain my Concorde-inspired Hyprland dotfile setup (<code class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-amber-500">hyprsonic</code>).
+          </p>
+
+          <!-- Focus cips -->
+          <div class="flex flex-wrap gap-1.5 pt-1 font-mono text-[11px]">
+            <span class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25">
+              <i class="fa-solid fa-terminal mr-1"></i><span data-i18n="chipLinux">Linux larp</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25">
+              <i class="fa-solid fa-code mr-1"></i><span data-i18n="chipTools">Web and CLI</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25">
+              <i class="fa-solid fa-plane mr-1"></i><span data-i18n="chipConcorde">Concorde</span>
+            </span>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+              <i class="fa-solid fa-microchip mr-1"></i><span data-i18n="chipHardware">hyprsonic</span>
+            </span>	
+          </div>
+        </div>
+      </section>
+
+      <!-- WINDOW 3: HYPRSONIC CONFIG & ENVIRONMENT SPECS-->
+      <section id="pane-specs" onclick="focusWindow('pane-specs')" class="hypr-window p-4 sm:p-5 flex flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 font-mono text-xs">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-sliders text-rose-500"></i>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">cat ~/.config/hypr</span>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 text-[10px] font-bold">WS 3</span>
+        </div>
+
+        <!-- Real Config Modules from hyprsonic.zip -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-xs">
+          <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+            <div class="text-[10px] text-rose-500 font-bold uppercase" data-i18n="specCompositor">Window Manager</div>
+            <div class="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">Hyprland</div>
+            <div class="text-[10px] text-slate-500">hyprland.lua</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+            <div class="text-[10px] text-amber-500 font-bold uppercase" data-i18n="specBar">Menu Bar</div>
+            <div class="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">Waybar</div>
+            <div class="text-[10px] text-slate-500">config.jsonc</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+            <div class="text-[10px] text-sky-500 font-bold uppercase" data-i18n="specTerminal">Terminal</div>
+            <div class="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">Kitty</div>
+            <div class="text-[10px] text-slate-500">kitty.conf</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+            <div class="text-[10px] text-emerald-500 font-bold uppercase" data-i18n="specLauncher">Launcher</div>
+            <div class="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">Rofi</div>
+            <div class="text-[10px] text-slate-500">config.rasi</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+            <div class="text-[10px] text-purple-500 font-bold uppercase" data-i18n="specNotif">Notifications</div>
+            <div class="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">SwayNC</div>
+            <div class="text-[10px] text-slate-500">swaync/style.css</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800">
+            <div class="text-[10px] text-rose-500 font-bold uppercase" data-i18n="specTheme">my own theme Engine</div>
+            <div class="text-sm font-semibold text-slate-900 dark:text-white mt-0.5">theme.sh</div>
+            <div class="text-[10px] text-slate-500">sun.py + wallpapers</div>
+          </div>
+        </div>
+
+        <!-- Keyboard skratky -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+          <div data-i18n="rofiHint">
+            Press <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200">/</kbd> or <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200">Ctrl+K</kbd> for Rofi
+          </div>
+        </div>
+      </section>
+
+      <!-- okno 5: YE -->
+      <section id="pane-music" onclick="focusWindow('pane-music')" class="hypr-window p-4 sm:p-5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5 font-mono text-xs">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-compact-disc text-rose-500 animate-spin" style="animation-duration: 7s;" id="yeezus-disc-icon"></i>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">cmus</span>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-bold">WS 5</span>
+        </div>
+
+        <div class="flex flex-col justify-between gap-2.5 bg-slate-100/80 dark:bg-slate-950/70 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-3">
+            <div class="w-16 h-16 rounded-lg bg-slate-200 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 flex items-center justify-center shrink-0 relative overflow-hidden shadow-md">
+              <img src="./assets/yeezus.jpg" alt="Kanye West - Yeezus Album Cover"
+                   onerror="this.onerror=null; this.src='https://placehold.co/160x160/0F172A/E11D48?text=YEEZUS';"
+                   class="w-full h-full object-cover block" />
+            </div>
+
+            <div class="flex-1 min-w-0 font-mono">
+              <div class="flex items-center justify-between gap-2">
+                <span id="yeezus-status-badge" class="text-[10px] font-bold uppercase tracking-wider text-rose-500">▶ PLAYING (VISUAL)</span>
+                <span id="yeezus-track-index" class="text-[10px] text-slate-400">01 / 10</span>
+              </div>
+              <div id="yeezus-track-title" class="text-sm font-bold text-slate-900 dark:text-white truncate mt-0.5">On Sight</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Kanye West — Yeezus</div>
+
+              <div class="flex items-center gap-1.5 mt-2">
+                <button onclick="prevYeezusTrack(event)" title="Previous Track" class="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs transition cursor-pointer">
+                  <i class="fa-solid fa-backward-step"></i>
+                </button>
+                <button onclick="toggleYeezusPlay(event)" id="yeezus-play-btn" title="Pause / Resume Timer" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition cursor-pointer">
+                  <i class="fa-solid fa-pause"></i>
+                </button>
+                <button onclick="nextYeezusTrack(event)" title="Next Track" class="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs transition cursor-pointer">
+                  <i class="fa-solid fa-forward-step"></i>
+                </button>
+                <span class="ml-auto text-[10px] text-slate-500 dark:text-slate-400">
+                  <span id="yeezus-elapsed">0:00</span>/<span id="yeezus-duration">2:36</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progres -->
+          <div onclick="seekYeezusTrack(event)" class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden cursor-pointer" title="Click to seek">
+            <div id="yeezus-progress-bar" class="h-full bg-gradient-to-r from-rose-600 via-amber-500 to-sky-400 transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div id="yeezus-tracklist" class="max-h-32 overflow-y-auto space-y-1 pr-1 font-mono text-xs">
+        </div>
+      </section>
+    </div>
+
+    <div class="lg:col-span-7 flex flex-col gap-3">
+
+      <section id="pane-repos" onclick="focusWindow('pane-repos')" class="hypr-window p-4 sm:p-5 flex flex-col gap-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2.5 font-mono text-xs">
+          <div class="flex items-center gap-2">
+            <i class="fa-brands fa-github text-base text-amber-500"></i>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">gh repo list</span>
+            <span id="repo-count-badge" class="px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-[10px] font-bold">Loading...</span>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-bold">WS 2</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 font-mono text-xs">
+          <div class="flex-1 flex items-center rounded-xl bg-slate-100 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 px-3 py-1.5 focus-within:border-amber-500">
+            <span class="text-slate-400 mr-1.5">github.com/</span>
+            <input id="gh-username-input" type="text" value="Laurentsainr" placeholder="enter github username..." class="bg-transparent w-full focus:outline-none text-slate-900 dark:text-white font-semibold" />
+          </div>
+          <button onclick="fetchGithubRepos()" id="sync-repos-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition cursor-pointer flex items-center justify-center gap-2 shrink-0 shadow-sm">
+            <i id="sync-icon" class="fa-solid fa-rotate"></i>
+            <span data-i18n="syncRepos">Sync Repos</span>
+          </button>
+        </div>
+
+        <!-- search -->
+        <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+          <div id="lang-filters" class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setLangFilter('ALL')" class="lang-btn px-2.5 py-1 rounded-lg bg-slate-800 text-white dark:bg-amber-500/20 dark:text-amber-300 border border-amber-500/40 font-semibold">ALL</button>
+          </div>
+          <div class="relative w-full sm:w-48">
+            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-[11px]"></i>
+            <input id="repo-search-input" oninput="renderRepos()" type="text" placeholder="Filter repos..." class="w-full pl-7 pr-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-700 focus:outline-none focus:border-amber-500 text-xs" />
+          </div>
+        </div>
+
+        <!-- Repository Cards Grid -->
+        <div id="repos-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[370px] overflow-y-auto pr-1">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- WINDOW 4: vizita -->
+      <section id="pane-card" onclick="focusWindow('pane-card')" class="hypr-window p-4 sm:p-5 flex flex-col gap-4">
+        <!-- Titlebar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2.5 font-mono text-xs">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-id-card text-sky-400"></i>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">svg-viewer  rastislavson-card.svg</span>
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-bold">WS 4</span>
+            <button onclick="flipCard(event)" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold transition cursor-pointer">
+              <i class="fa-solid fa-repeat mr-1"></i><span data-i18n="flipSide">Flip Side</span> (<span id="card-side-label">FRONT</span>)
+            </button>
+            <a href="https://github.com/Laurentsainr/abt/tree/main/assets" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-semibold transition cursor-pointer shadow-sm inline-flex items-center">
+              <i class="fa-solid fa-download mr-1"></i><span data-i18n="downloadBtn">Download</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Locked Vector SVG -->
+        <div class="flex flex-col items-center justify-center bg-slate-200/70 dark:bg-slate-950/80 p-4 sm:p-6 rounded-xl border border-slate-300/80 dark:border-slate-800">
+          <div id="svg-card-wrapper" onclick="flipCard(event)" title="Click card to flip between Front & Back" class="w-full max-w-[490px] shadow-2xl rounded-xl overflow-hidden transition-transform duration-300 hover:scale-[1.015] cursor-pointer">
+          </div>
+          <div class="mt-3 font-mono text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-2">
+            <span id="card-footer-note"><strong class="text-slate-700 dark:text-slate-200">Rastislavson</strong> (<span class="text-amber-500">@Laurentsainr</span>) • Click card to flip</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- WINDOW 6: synth a tit -->
+      <section id="pane-synth" onclick="focusWindow('pane-synth')" class="hypr-window p-5 sm:p-7 min-h-[340px] flex flex-col justify-between gap-5 font-mono">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3 text-xs">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-wave-square text-amber-500"></i>
+            <span class="font-semibold text-slate-700 dark:text-slate-200" data-i18n="synthTitle">SYNTH//SUBTITLES</span>
+          </div>
+          <div class="flex items-center gap-2">
+            </button>
+            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-bold">WS 6</span>
+          </div>
+        </div>
+
+        <div id="synth-bars" class="flex items-end justify-between gap-2 h-44 px-3.5 py-3 rounded-xl bg-slate-200/70 dark:bg-slate-900/90 border border-slate-300/60 dark:border-slate-800">
+          <span class="synth-bar w-full bg-rose-500 rounded-t will-change-transform" style="height: 35%;"></span>
+          <span class="synth-bar w-full bg-amber-500 rounded-t will-change-transform" style="height: 55%;"></span>
+          <span class="synth-bar w-full bg-sky-400 rounded-t will-change-transform" style="height: 45%;"></span>
+          <span class="synth-bar w-full bg-rose-500 rounded-t will-change-transform" style="height: 75%;"></span>
+          <span class="synth-bar w-full bg-amber-400 rounded-t will-change-transform" style="height: 60%;"></span>
+          <span class="synth-bar w-full bg-emerald-400 rounded-t will-change-transform" style="height: 50%;"></span>
+          <span class="synth-bar w-full bg-sky-500 rounded-t will-change-transform" style="height: 65%;"></span>
+          <span class="synth-bar w-full bg-rose-500 rounded-t will-change-transform" style="height: 40%;"></span>
+          <span class="synth-bar w-full bg-amber-500 rounded-t will-change-transform" style="height: 55%;"></span>
+          <span class="synth-bar w-full bg-sky-400 rounded-t will-change-transform" style="height: 35%;"></span>
+        </div>
+
+        <div class="px-5 py-6 rounded-xl bg-slate-900 text-amber-300 border border-slate-700/80 text-sm sm:text-base leading-relaxed min-h-[112px] flex items-center justify-center text-center shadow-inner">
+          <span id="synth-subtitle-text" class="italic">„Yeezy season approaching...“</span>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ROFI -->
+  <div id="rofi-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" onclick="closeRofiOnBackdrop(event)">
+    <div class="w-full max-w-lg rounded-2xl border-2 border-amber-500 bg-slate-900 text-slate-100 shadow-2xl overflow-hidden font-mono">
+      <!-- Rofi Search Header -->
+      <div class="flex items-center gap-3 px-4 py-3 bg-slate-950 border-b border-slate-800">
+        <span class="px-2 py-0.5 rounded bg-rose-600 text-white text-xs font-bold">rofi -drun</span>
+        <input id="rofi-search" oninput="filterRofiCommands()" type="text" placeholder="Type command or jump to workspace..." class="w-full bg-transparent text-sm text-white focus:outline-none" />
+        <button onclick="toggleRofi()" class="text-slate-400 hover:text-white text-xs">[ESC]</button>
+      </div>
+      <!-- Rofi Command List -->
+      <div id="rofi-list" class="p-2 max-h-72 overflow-y-auto space-y-1 text-xs">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & FALLBACK REPOSITORIES (Auto-loads @Laurentsainr on startup)
+    // =========================================================================
+    const FALLBACK_REPOS = [
+      {
+        name: "hyprsonic",
+        description: "Concorde-themed Hyprland Wayland desktop configuration with dynamic dark/light theme scripts, Waybar, Rofi, Kitty, and SwayNC.",
+        language: "Lua",
+        stargazers_count: 1,
+        forks_count: 0,
+        html_url: "https://github.com/Laurentsainr",
+        updated_at: "2026-12-01T12:00:00Z"
+      }
+    ];
+
+    let currentRepos = [];
+    let selectedLang = 'ALL';
+    let cardSide = 'FRONT'; // 'FRONT' or 'BACK'
+    let currentLang = 'EN'; // 'EN' or 'SK'
+
+    // =========================================================================
+    // SLOVAK / ENGLISH TRANSLATION DICTIONARY
+    // =========================================================================
+    const I18N = {
+      EN: {
+        wsAbout: '[ 1: ABOUT ]',
+        wsRepos: '[ 2: REPOS ]',
+        wsSpecs: '[ 3: SPECS ]',
+        wsCard: '[ 4: CARD ]',
+        wsMusic: '[ 5: YE ]',
+        wsSynth: '[ 6: SYNTH ]',
+        bioHTML: `Servus, I'm <strong class="text-slate-900 dark:text-white font-semibold">Rastislavson</strong>. I make and edit software tools, larp Linux and hyprland, and maintain my Concorde-inspired Hyprland dotfile setup (<code class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-amber-500">hyprsonic</code>).`,
+        chipLinux: 'Linux larp',
+        chipTools: 'Web and CLI',
+        chipConcorde: 'Concorde',
+        chipHardware: 'hyprsonic',
+        specCompositor: 'Compositor',
+        specBar: 'Status Bar',
+        specTerminal: 'Terminal',
+        specLauncher: 'Launcher',
+        specNotif: 'Notifications',
+        specTheme: 'my own theme Engine',
+        dynamicWallpapers: 'Dynamic Dark/Light Wallpapers',
+        rofiHint: `Press <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200">/</kbd> or <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200">Ctrl+K</kbd> for Rofi`,
+        syncRepos: 'Sync Repos',
+        filterPlaceholder: 'Filter repos...',
+        flipSide: 'Flip Side',
+        downloadBtn: 'Download',
+        cardNoteHTML: `<strong class="text-slate-700 dark:text-slate-200">Rastislavson</strong> (<span class="text-amber-500">@Laurentsainr</span>) • Click card to flip`,
+        noDesc: 'No description provided.',
+        noRepos: 'No matching repositories found in workspace.',
+        playingVisual: '▶ PLAYING ',
+        pausedVisual: '❚❚ PAUSED',
+        synthTitle: 'SYNTH//SUBTITLES',
+        cardRole: 'Unemployed student',
+        cardLabelGithub: 'GITHUB',
+        cardLabelIg: 'IG',
+        cardLabelMail: 'MAIL',
+        cardSideFront: 'FRONT',
+        cardSideBack: 'BACK'
+      },
+      SK: {
+        wsAbout: '[ 1: O ]',
+        wsRepos: '[ 2: REPOZITÁRE ]',
+        wsSpecs: '[ 3: KONFIG ]',
+        wsCard: '[ 4: VIZITKA ]',
+        wsMusic: '[ 5: YE ]',
+        wsSynth: '[ 6: SYNTH ]',
+        bioHTML: `Servus, som <strong class="text-slate-900 dark:text-white font-semibold">Rastislavson</strong>. Tvorím a upravujem softvérové nástroje, larpujem Linux a hyprland. A spravujem vlastnú Hyprland konfiguráciu inšpirovanú Concordom (<code class="font-mono text-xs px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-amber-500">hyprsonic</code>).`,
+        chipLinux: 'Linux larp',
+        chipTools: 'Web & CLI',
+        chipConcorde: 'Concorde',
+        chipHardware: 'hyprsonic',
+        specCompositor: 'Kompozitor',
+        specBar: 'Stavový bar',
+        specTerminal: 'Terminál',
+        specLauncher: 'launcher',
+        specNotif: 'Notifikácie',
+        specTheme: 'Témy',
+        dynamicWallpapers: 'Dynamické tmavé/svetlé tapety',
+        rofiHint: `Stlačte <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200">/</kbd> alebo <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200">Ctrl+K</kbd> pre Rofi`,
+        syncRepos: 'Obnoviť repozitáre',
+        filterPlaceholder: 'Filtrovať repozitáre...',
+        flipSide: 'Otočiť stranu',
+        downloadBtn: 'Stiahnuť',
+        cardNoteHTML: `<strong class="text-slate-700 dark:text-slate-200">Rastislavson</strong> (<span class="text-amber-500">@Laurentsainr</span>) • Kliknite pre otočenie`,
+        noDesc: 'Bez popisu.',
+        noRepos: 'Nenašli sa žiadne zodpovedajúce repozitáre.',
+        playingVisual: '▶ PREHRÁVA SA',
+        pausedVisual: '❚❚ POZASTAVENÉ',
+        synthTitle: 'SYNTETIZÁTOR // TITULKY',
+        cardRole: 'Nezamestnaný študent',
+        cardLabelGithub: 'GITHUB',
+        cardLabelIg: 'IG',
+        cardLabelMail: 'E-MAIL',
+        cardSideFront: 'PREDNÁ',
+        cardSideBack: 'ZADNÁ'
+      }
+    };
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'EN' ? 'SK' : 'EN';
+      applyLanguage();
+      showToast(currentLang === 'SK' ? 'Jazyk prepnutý -> Slovenčina (SK)' : 'Language switched -> English (EN)');
+    }
+
+    function applyLanguage() {
+      const dict = I18N[currentLang];
+      document.documentElement.lang = currentLang.toLowerCase();
+
+      const langLabel = document.getElementById('lang-label');
+      if (langLabel) langLabel.textContent = currentLang;
+
+      // Update workspace pills
+      const wsAbout = document.getElementById('ws-about');
+      const wsRepos = document.getElementById('ws-repos');
+      const wsSpecs = document.getElementById('ws-specs');
+      const wsCard = document.getElementById('ws-card');
+      const wsMusic = document.getElementById('ws-music');
+      const wsSynth = document.getElementById('ws-synth');
+      if (wsAbout) wsAbout.textContent = dict.wsAbout;
+      if (wsRepos) wsRepos.textContent = dict.wsRepos;
+      if (wsSpecs) wsSpecs.textContent = dict.wsSpecs;
+      if (wsCard) wsCard.textContent = dict.wsCard;
+      if (wsMusic) wsMusic.textContent = dict.wsMusic;
+      if (wsSynth) wsSynth.textContent = dict.wsSynth;
+
+      // Update bio & card note HTML
+      const bioEl = document.getElementById('about-bio-text');
+      if (bioEl) bioEl.innerHTML = dict.bioHTML;
+
+      const cardNoteEl = document.getElementById('card-footer-note');
+      if (cardNoteEl) cardNoteEl.innerHTML = dict.cardNoteHTML;
+
+      // Update search input placeholder
+      const searchInput = document.getElementById('repo-search-input');
+      if (searchInput) searchInput.placeholder = dict.filterPlaceholder;
+
+      // Update data-i18n elements
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          if (key === 'rofiHint') {
+            el.innerHTML = dict[key];
+          } else {
+            el.textContent = dict[key];
+          }
+        }
+      });
+
+      // Re-render repos and player status in active language
+      renderRepos();
+      updateYeezusUI();
+      updateCardSideLabel();
+      updateBusinessCard();
+    }
+
+    function updateCardSideLabel() {
+      const label = document.getElementById('card-side-label');
+      if (!label) return;
+      const dict = I18N[currentLang];
+      label.textContent = cardSide === 'FRONT' ? dict.cardSideFront : dict.cardSideBack;
+    }
+
+    const LANG_COLORS = {
+      Lua: '#38BDF8',
+      TypeScript: '#3B82F6',
+      JavaScript: '#FACC15',
+      Python: '#10B981',
+      Rust: '#F97316',
+      'C++': '#EC4899',
+      C: '#94A3B8',
+      Shell: '#22C55E',
+      HTML: '#E11D48',
+      CSS: '#A855F7',
+      Go: '#06B6D4',
+      Java: '#B07219',
+      'C#': '#178600'
+    };
+
+    // =========================================================================
+    // 6. SIMULATED YEEZUS MUSIC PLAYER + SYNTHESIZER WITH SUBTITLES
+    // =========================================================================
+    const YEEZUS_TRACKS = [
+      {
+        title: 'On Sight',
+        duration: 156,
+        freq: 110,
+        subtitles: [
+          '„Yeezy season approaching...“',
+          '„Fuck whatever y’all been hearing...“',
+          '„A monster about to come alive again...“',
+          '„How much do I not give a fuck? Let me show you right now...“'
+        ]
+      },
+      {
+        title: 'Black Skinhead',
+        duration: 188,
+        freq: 130.81,
+        subtitles: [
+          '„For my theme song, my leather black jeans on...“',
+          '„Four in the morning, and I’m zoning...“',
+          '„Middle America packed in, came to see me in my black skin...“'
+        ]
+      },
+      {
+        title: 'I Am a God',
+        duration: 231,
+        freq: 98,
+        subtitles: [
+          '„I am a God, even though I’m a man of God...“',
+          '„Hurry up with my damn massage...“',
+          '„Hurry up with my damn croissants...“'
+        ]
+      },
+      {
+        title: 'New Slaves',
+        duration: 256,
+        freq: 146.83,
+        subtitles: [
+          '„My mama was raised in the era when clean water was only served to the fairer skin...“',
+          '„You see it’s broke nigga racism, that’s that don’t touch anything in the store...“',
+          '„I won’t end this high, not this time again...“'
+        ]
+      },
+      {
+        title: 'Hold My Liquor',
+        duration: 326,
+        freq: 123.47,
+        subtitles: [
+          '„I can’t handle no liquor, but these bitches can’t handle me...“',
+          '„Bitch, I’m back out my coma...“',
+          '„Waking up on your sofa...“'
+        ]
+      },
+      {
+        title: "I'm In It",
+        duration: 234,
+        freq: 116.54,
+        subtitles: [
+          '„Damn, your lips very soft...“',
+          '„Time to take it too far now...“',
+          '„Star Wars fur, yeah I’m rocking Chewbacca...“'
+        ]
+      },
+      {
+        title: 'Blood on the Leaves',
+        duration: 360,
+        freq: 164.81,
+        subtitles: [
+          '„Strange fruit hanging from the poplar trees...“',
+          '„I just need to clear my mind now...“',
+          '„So let’s get on with it, we could’ve been somebody...“'
+        ]
+      },
+      {
+        title: 'Guilt Trip',
+        duration: 243,
+        freq: 138.59,
+        subtitles: [
+          '„I need to call it off, I need to make it known...“',
+          '„If you love me so much then why’d you let me go?“'
+        ]
+      },
+      {
+        title: 'Send It Up',
+        duration: 178,
+        freq: 103.83,
+        subtitles: [
+          '„Reliving the past, your loss...“',
+          '„We can send this bitch up, it can’t go down...“'
+        ]
+      },
+      {
+        title: 'Bound 2',
+        duration: 229,
+        freq: 174.61,
+        subtitles: [
+          '„B-B-B-B-Bound to fall in love...“',
+          '„Uh-huh, honey...“',
+          '„I know you’re tired of loving, of loving with nobody to love...“'
+        ]
+      }
+    ];
+
+    let yeezusIndex = 0;
+    let yeezusElapsed = 0;
+    let yeezusPlaying = true;
+    let synthAudioEnabled = false;
+    let synthAudioCtx = null;
+
+    function toggleSynthAudio(event) {
+      if (event) event.stopPropagation();
+      synthAudioEnabled = !synthAudioEnabled;
+      const icon = document.getElementById('synth-audio-icon');
+      const label = document.getElementById('synth-audio-label');
+
+      if (synthAudioEnabled) {
+        if (!synthAudioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) synthAudioCtx = new AudioCtx();
+        }
+        if (synthAudioCtx && synthAudioCtx.state === 'suspended') {
+          synthAudioCtx.resume();
+        }
+        if (icon) icon.className = 'fa-solid fa-volume-high mr-1 text-emerald-400';
+        if (label) label.textContent = 'ON';
+        showToast(currentLang === 'SK' ? 'Syntetizátor zapnutý' : 'Synthesizer audio enabled');
+      } else {
+        if (icon) icon.className = 'fa-solid fa-volume-xmark mr-1';
+        if (label) label.textContent = 'MUTE';
+        showToast(currentLang === 'SK' ? 'Syntetizátor stlmený' : 'Synthesizer muted');
+      }
+    }
+
+    function triggerSynthPulse(baseFreq) {
+      if (!synthAudioEnabled || !yeezusPlaying || !synthAudioCtx) return;
+      try {
+        const now = synthAudioCtx.currentTime;
+        const osc = synthAudioCtx.createOscillator();
+        const filter = synthAudioCtx.createBiquadFilter();
+        const gain = synthAudioCtx.createGain();
+        const notes = [1, 1.25, 1.5, 1.875];
+        const mult = notes[yeezusElapsed % notes.length];
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(baseFreq * mult, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(520, now);
+        filter.frequency.exponentialRampToValueAtTime(180, now + 0.85);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.045, now + 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.92);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(synthAudioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.95);
+      } catch (e) {
+        // Ignore audio context restrictions if not interacted yet
+      }
+    }
+
+    let synthBarLevels = [35, 55, 45, 75, 60, 50, 65, 40, 55, 35];
+    function animateSynthWave(timestamp) {
+      const bars = document.querySelectorAll('.synth-bar');
+      const t = (timestamp || 0) * 0.0032;
+      bars.forEach((bar, idx) => {
+        const target = yeezusPlaying
+          ? 24 + 56 * (0.5 + 0.32 * Math.sin(t + idx * 0.75) + 0.18 * Math.cos(t * 1.65 - idx * 1.1))
+          : 12;
+        synthBarLevels[idx] += (target - synthBarLevels[idx]) * 0.14;
+        bar.style.height = `${synthBarLevels[idx].toFixed(1)}%`;
+      });
+      requestAnimationFrame(animateSynthWave);
+    }
+
+    // =========================================================================
+    // 2. HYPRLAND WINDOW FOCUS & WORKSPACE SWITCHING
+    // =========================================================================
+    const WINDOW_TITLES = {
+      'pane-about': 'kitty ~ /home/rastislavson/hyprsonic (neofetch)',
+      'pane-repos': 'gh repo list — github.com/Laurentsainr',
+      'pane-specs': '~/.config/hypr — hyprsonic dotfiles',
+      'pane-card': 'svg-viewer ~ Rastislavson-card.svg',
+      'pane-music': 'cmus — YEEZUS (2013)',
+      'pane-synth': 'synth // subtitles'
+    };
+
+    const WS_MAP = {
+      'pane-about': 'ws-about',
+      'pane-repos': 'ws-repos',
+      'pane-specs': 'ws-specs',
+      'pane-card': 'ws-card',
+      'pane-music': 'ws-music',
+      'pane-synth': 'ws-synth'
+    };
+
+    function focusWindow(paneId) {
+      document.querySelectorAll('.hypr-window').forEach(el => {
+        el.classList.remove('active-pane');
+      });
+      const target = document.getElementById(paneId);
+      if (target) {
+        target.classList.add('active-pane');
+      }
+
+      const titleEl = document.getElementById('active-window-title');
+      if (titleEl && WINDOW_TITLES[paneId]) {
+        titleEl.textContent = WINDOW_TITLES[paneId];
+      }
+
+      document.querySelectorAll('.ws-pill').forEach(pill => {
+        pill.className = 'ws-pill px-2.5 py-1 rounded-lg font-medium transition hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-transparent shrink-0';
+      });
+      const activePill = document.getElementById(WS_MAP[paneId]);
+      if (activePill) {
+        activePill.className = 'ws-pill px-2.5 py-1 rounded-lg font-semibold transition bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40 shrink-0';
+      }
+    }
+
+    // =========================================================================
+    // 3. THEME SWITCHER (Mimics ~/.config/hypr/scripts/theme.sh)
+    // =========================================================================
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.contains('dark');
+      const iconEl = document.getElementById('theme-icon');
+      const labelEl = document.getElementById('theme-label');
+
+      if (isDark) {
+        htmlEl.classList.remove('dark');
+        htmlEl.classList.add('light');
+        iconEl.className = 'fa-solid fa-sun text-amber-500';
+        labelEl.textContent = 'concorde-light';
+        showToast('Switched wallpaper & theme -> concorde-light');
+      } else {
+        htmlEl.classList.remove('light');
+        htmlEl.classList.add('dark');
+        iconEl.className = 'fa-solid fa-moon';
+        labelEl.textContent = 'concorde-dark';
+        showToast('Switched wallpaper & theme -> concorde-dark');
+      }
+    }
+
+    // =========================================================================
+    // 4. GITHUB PUBLIC REPOSITORY FETCHER & FILTERING
+    // =========================================================================
+    async function fetchGithubRepos(isInitialLoad = false) {
+      const usernameInput = document.getElementById('gh-username-input');
+      const username = usernameInput.value.trim() || 'Laurentsainr';
+      const syncIcon = document.getElementById('sync-icon');
+      const grid = document.getElementById('repos-grid');
+
+      if (syncIcon) syncIcon.classList.add('fa-spin');
+      if (isInitialLoad) {
+        grid.innerHTML = `
+          <div class="col-span-full py-8 text-center font-mono text-xs text-slate-500">
+            <i class="fa-solid fa-circle-notch fa-spin text-amber-500 mr-2"></i>Fetching public repositories for @${escapeHTML(username)}...
+          </div>
+        `;
+      }
+
+      try {
+        const response = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=100`);
+        if (!response.ok) {
+          throw new Error(`GitHub API returned ${response.status}`);
+        }
+        const data = await response.json();
+        if (Array.isArray(data)) {
+          currentRepos = data;
+          selectedLang = 'ALL';
+          buildLanguageFilters();
+          renderRepos();
+          if (!isInitialLoad) {
+            showToast(`Synced ${data.length} public repositories for @${username}`);
+          }
+        }
+      } catch (err) {
+        currentRepos = [...FALLBACK_REPOS];
+        buildLanguageFilters();
+        renderRepos();
+        showToast(`GitHub API rate-limited or offline (${err.message}). Showing fallback.`);
+      } finally {
+        if (syncIcon) syncIcon.classList.remove('fa-spin');
+      }
+    }
+
+    function buildLanguageFilters() {
+      const container = document.getElementById('lang-filters');
+      const langs = new Set(['ALL']);
+      currentRepos.forEach(r => {
+        if (r.language) langs.add(r.language);
+      });
+
+      container.innerHTML = '';
+      langs.forEach(lang => {
+        const btn = document.createElement('button');
+        const isActive = selectedLang === lang;
+        btn.textContent = lang;
+        btn.className = isActive
+          ? 'lang-btn px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-600 dark:text-amber-300 border border-amber-500/40 font-semibold cursor-pointer'
+          : 'lang-btn px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:border-slate-500 border border-transparent cursor-pointer';
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          setLangFilter(lang);
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function setLangFilter(lang) {
+      selectedLang = lang;
+      buildLanguageFilters();
+      renderRepos();
+    }
+
+    function renderRepos() {
+      const grid = document.getElementById('repos-grid');
+      const searchQuery = document.getElementById('repo-search-input').value.toLowerCase().trim();
+      const countBadge = document.getElementById('repo-count-badge');
+
+      const filtered = currentRepos.filter(repo => {
+        const matchesLang = selectedLang === 'ALL' || repo.language === selectedLang;
+        const matchesSearch = !searchQuery ||
+          repo.name.toLowerCase().includes(searchQuery) ||
+          (repo.description && repo.description.toLowerCase().includes(searchQuery));
+        return matchesLang && matchesSearch;
+      });
+
+      countBadge.textContent = `${filtered.length} repo${filtered.length === 1 ? '' : 's'}`;
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full py-8 text-center font-mono text-xs text-slate-500">
+            ${escapeHTML(I18N[currentLang].noRepos)}
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(repo => {
+        const langColor = LANG_COLORS[repo.language] || '#94A3B8';
+        const updatedDate = repo.updated_at ? new Date(repo.updated_at).toLocaleDateString('en-CA') : '';
+        const card = document.createElement('a');
+        card.href = repo.html_url;
+        card.target = '_blank';
+        card.rel = 'noopener noreferrer';
+        card.className = 'group flex flex-col justify-between p-3.5 rounded-xl bg-slate-100/80 hover:bg-white dark:bg-slate-950/70 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-500/70 transition shadow-sm';
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <div class="font-mono text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 group-hover:text-amber-500 transition truncate">
+                <i class="fa-regular fa-folder-open text-amber-500 mr-1.5"></i>${escapeHTML(repo.name)}
+              </div>
+              <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-slate-400 group-hover:text-rose-500 transition shrink-0"></i>
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 leading-relaxed mb-3">
+              ${escapeHTML(repo.description || I18N[currentLang].noDesc)}
+            </p>
+          </div>
+          <div class="flex items-center justify-between font-mono text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-slate-800/80">
+            <div class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${langColor}"></span>
+              <span>${escapeHTML(repo.language || 'Repo')}</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              ${updatedDate ? `<span class="text-[10px] text-slate-400">${updatedDate}</span>` : ''}
+              <span><i class="fa-regular fa-star text-amber-400 mr-1"></i>${repo.stargazers_count ?? 0}</span>
+              <span><i class="fa-solid fa-code-fork text-sky-400 mr-1"></i>${repo.forks_count ?? 0}</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 5. LOCKED & DOWNLOADABLE VECTOR SVG BUSINESS CARD (Rastislavson)
+    // =========================================================================
+    const LOCKED_CARD_DATA = Object.freeze({
+      name: 'Rastislavson',
+      gh: '@Laurentsainr',
+      ig: '@Rastislavson',
+      mail: 'rastislavson@yahoo.com'
+    });
+
+    function generateBusinessCardSVGString() {
+      const dict = I18N[currentLang];
+      const name = escapeXML(LOCKED_CARD_DATA.name);
+      const role = escapeXML(dict.cardRole);
+      const gh = escapeXML(LOCKED_CARD_DATA.gh);
+      const ig = escapeXML(LOCKED_CARD_DATA.ig);
+      const mail = escapeXML(LOCKED_CARD_DATA.mail);
+      const ghLabel = escapeXML(dict.cardLabelGithub.padEnd(6, ' '));
+      const igLabel = escapeXML(dict.cardLabelIg.padEnd(6, ' '));
+      const mailLabel = escapeXML(dict.cardLabelMail.padEnd(6, ' '));
+
+      if (cardSide === 'FRONT') {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="600" height="340">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090D16"/>
+      <stop offset="60%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#1E1B2E"/>
+    </linearGradient>
+    <linearGradient id="concordeAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E11D48"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <pattern id="hudGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#94A3B8" stroke-width="0.5" stroke-opacity="0.1"/>
+    </pattern>
+  </defs>
+
+  <!-- Card Base -->
+  <rect width="600" height="340" rx="18" fill="url(#bgGrad)"/>
+  <rect width="600" height="340" rx="18" fill="url(#hudGrid)"/>
+  <rect x="6" y="6" width="588" height="328" rx="14" fill="none" stroke="url(#concordeAccent)" stroke-width="1.5" stroke-opacity="0.7"/>
+
+  <!-- Geometric Delta Lines -->
+  <path d="M 465 38 L 575 265" stroke="#E11D48" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.55"/>
+  <path d="M 465 38 L 355 265" stroke="#F59E0B" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.55"/>
+
+  <!-- Concorde Ogival Delta Silhouette Emblem -->
+  <g transform="translate(415, 38) scale(0.85)">
+    <path d="M 58 10 L 63 48 L 114 118 L 114 128 L 63 108 L 61 140 L 75 150 L 41 150 L 55 140 L 53 108 L 2 128 L 2 118 L 53 48 Z" fill="url(#concordeAccent)"/>
+    <line x1="58" y1="12" x2="58" y2="146" stroke="#FFFFFF" stroke-width="1.4" opacity="0.85"/>
+  </g>
+
+  <!-- Main Name & Role -->
+  <text x="28" y="138" fill="#F8FAFC" font-family="sans-serif" font-size="36" font-weight="bold" letter-spacing="-0.5">${name}</text>
+  <text x="28" y="168" fill="#FBBF24" font-family="monospace" font-size="14" font-weight="bold">${role}</text>
+
+  <!-- Divider -->
+  <line x1="28" y1="196" x2="345" y2="196" stroke="#334155" stroke-width="1"/>
+
+  <!-- Footer Metadata -->
+  <text x="28" y="232" fill="#94A3B8" font-family="monospace" font-size="12">${ghLabel} :: <tspan fill="#F8FAFC" font-weight="bold">${gh}</tspan></text>
+  <text x="28" y="256" fill="#94A3B8" font-family="monospace" font-size="12">${igLabel} :: <tspan fill="#38BDF8" font-weight="bold">${ig}</tspan></text>
+  <text x="28" y="280" fill="#94A3B8" font-family="monospace" font-size="12">${mailLabel} :: <tspan fill="#E2E8F0">${mail}</tspan></text>
+
+  <!-- Bottom Accent Bar -->
+  <rect x="28" y="306" width="544" height="4" rx="2" fill="url(#concordeAccent)"/>
+</svg>`;
+      } else {
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 340" width="600" height="340">
+  <image href="./assets/rastislavson.jpg" x="0" y="0" width="600" height="340" preserveAspectRatio="xMidYMid meet"/>
+</svg>`;
+      }
+    }
+
+    function updateBusinessCard() {
+      const wrapper = document.getElementById('svg-card-wrapper');
+      if (wrapper) {
+        if (cardSide === 'BACK') {
+          wrapper.innerHTML = `
+            <div class="w-full overflow-hidden">
+              <img src="./assets/rastislavson.jpg" alt="Rastislavson Business Card Back"
+                   onerror="this.onerror=null; this.src='https://placehold.co/600x340/090D16/F59E0B?text=Place+rastislavson.jpg+in+./assets/rastislavson.jpg';"
+                   class="w-full h-auto block" />
+            </div>
+          `;
+        } else {
+          const svgMarkup = generateBusinessCardSVGString().replace(
+            'width="600" height="340"',
+            'class="w-full h-auto block"'
+          );
+          wrapper.innerHTML = svgMarkup;
+        }
+      }
+    }
+
+    function flipCard(event) {
+      if (event) event.stopPropagation();
+      cardSide = cardSide === 'FRONT' ? 'BACK' : 'FRONT';
+      updateCardSideLabel();
+      updateBusinessCard();
+      showToast(`Flipped business card -> ${cardSide}`);
+    }
+
+    function downloadBusinessCardSVG(event) {
+      if (event) event.stopPropagation();
+      window.open('https://github.com/Laurentsainr/abt/tree/main/assets', '_blank', 'noopener,noreferrer');
+    }
+
+    function formatTime(totalSeconds) {
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = Math.floor(totalSeconds % 60);
+      return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    }
+
+    function renderYeezusTracklist() {
+      const container = document.getElementById('yeezus-tracklist');
+      if (!container) return;
+      container.innerHTML = '';
+
+      YEEZUS_TRACKS.forEach((track, idx) => {
+        const isCurrent = idx === yeezusIndex;
+        const row = document.createElement('button');
+        row.className = `w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition cursor-pointer ${
+          isCurrent
+            ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/35 font-bold'
+            : 'hover:bg-slate-200/70 dark:hover:bg-slate-800/70 text-slate-600 dark:text-slate-300 border border-transparent'
+        }`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-4 text-[10px] text-slate-400">${isCurrent && yeezusPlaying ? '▶' : String(idx + 1).padStart(2, '0')}</span>
+            <span class="truncate">${escapeHTML(track.title)}</span>
+          </div>
+          <span class="text-[11px] text-slate-400 shrink-0 ml-2">${formatTime(track.duration)}</span>
+        `;
+        row.onclick = (e) => {
+          e.stopPropagation();
+          yeezusIndex = idx;
+          yeezusElapsed = 0;
+          yeezusPlaying = true;
+          updateYeezusUI();
+          renderYeezusTracklist();
+        };
+        container.appendChild(row);
+      });
+    }
+
+    function updateYeezusUI() {
+      const track = YEEZUS_TRACKS[yeezusIndex];
+      if (!track) return;
+
+      const titleEl = document.getElementById('yeezus-track-title');
+      const indexEl = document.getElementById('yeezus-track-index');
+      const elapsedEl = document.getElementById('yeezus-elapsed');
+      const durationEl = document.getElementById('yeezus-duration');
+      const barEl = document.getElementById('yeezus-progress-bar');
+      const statusEl = document.getElementById('yeezus-status-badge');
+      const playBtn = document.getElementById('yeezus-play-btn');
+      const discIcon = document.getElementById('yeezus-disc-icon');
+      const subtitleEl = document.getElementById('synth-subtitle-text');
+
+      if (titleEl) titleEl.textContent = track.title;
+      if (indexEl) indexEl.textContent = `${String(yeezusIndex + 1).padStart(2, '0')} / ${YEEZUS_TRACKS.length}`;
+      if (elapsedEl) elapsedEl.textContent = formatTime(yeezusElapsed);
+      if (durationEl) durationEl.textContent = formatTime(track.duration);
+
+      const pct = Math.min(100, (yeezusElapsed / track.duration) * 100);
+      if (barEl) barEl.style.width = `${pct}%`;
+
+      if (subtitleEl && track.subtitles && track.subtitles.length > 0) {
+        const subIdx = Math.floor(yeezusElapsed / 5) % track.subtitles.length;
+        subtitleEl.textContent = track.subtitles[subIdx];
+      }
+
+      if (statusEl) {
+        statusEl.textContent = yeezusPlaying ? I18N[currentLang].playingVisual : I18N[currentLang].pausedVisual;
+      }
+      if (playBtn) {
+        playBtn.innerHTML = yeezusPlaying ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+      }
+      if (discIcon) {
+        discIcon.style.animationPlayState = yeezusPlaying ? 'running' : 'paused';
+      }
+    }
+
+    function tickYeezusPlayer() {
+      if (!yeezusPlaying) return;
+      const track = YEEZUS_TRACKS[yeezusIndex];
+      yeezusElapsed += 1;
+      triggerSynthPulse(track.freq || 110);
+
+      if (yeezusElapsed >= track.duration) {
+        yeezusElapsed = 0;
+        yeezusIndex = (yeezusIndex + 1) % YEEZUS_TRACKS.length;
+        renderYeezusTracklist();
+        showToast(`Yeezus -> ${YEEZUS_TRACKS[yeezusIndex].title}`);
+      }
+      updateYeezusUI();
+    }
+
+    function toggleYeezusPlay(event) {
+      if (event) event.stopPropagation();
+      yeezusPlaying = !yeezusPlaying;
+      updateYeezusUI();
+      renderYeezusTracklist();
+    }
+
+    function nextYeezusTrack(event) {
+      if (event) event.stopPropagation();
+      yeezusElapsed = 0;
+      yeezusIndex = (yeezusIndex + 1) % YEEZUS_TRACKS.length;
+      updateYeezusUI();
+      renderYeezusTracklist();
+    }
+
+    function prevYeezusTrack(event) {
+      if (event) event.stopPropagation();
+      if (yeezusElapsed > 3) {
+        yeezusElapsed = 0;
+      } else {
+        yeezusElapsed = 0;
+        yeezusIndex = (yeezusIndex - 1 + YEEZUS_TRACKS.length) % YEEZUS_TRACKS.length;
+      }
+      updateYeezusUI();
+      renderYeezusTracklist();
+    }
+
+    function seekYeezusTrack(event) {
+      if (event) event.stopPropagation();
+      const rect = event.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+      const track = YEEZUS_TRACKS[yeezusIndex];
+      yeezusElapsed = Math.floor(ratio * track.duration);
+      updateYeezusUI();
+    }
+
+    // =========================================================================
+    // 7. ROFI COMMAND PALETTE (Super + D / Ctrl + K / '/')
+    // =========================================================================
+    const ROFI_COMMANDS = [
+      { label: 'Workspace 1: About Rastislavson (neofetch)', icon: 'fa-terminal', action: () => focusWindow('pane-about') },
+      { label: 'Workspace 2: GitHub Repositories (@Laurentsainr)', icon: 'fa-brands fa-github', action: () => focusWindow('pane-repos') },
+      { label: 'Workspace 3: Hyprsonic Dotfile Specs', icon: 'fa-sliders', action: () => focusWindow('pane-specs') },
+      { label: 'Workspace 4: Business Card (Rastislavson.jpg)', icon: 'fa-id-card', action: () => focusWindow('pane-card') },
+      { label: 'Workspace 5: Yeezus Visual Music Player', icon: 'fa-compact-disc', action: () => focusWindow('pane-music') },
+      { label: 'Workspace 6: Synthesizer & Subtitles', icon: 'fa-wave-square', action: () => focusWindow('pane-synth') },
+      { label: 'Translate Language (English / Slovenčina)', icon: 'fa-language', action: () => toggleLanguage() },
+      { label: 'Toggle Theme (theme.sh: concorde-dark / light)', icon: 'fa-circle-half-stroke', action: () => toggleTheme() },
+      { label: 'Sync GitHub Repositories', icon: 'fa-rotate', action: () => { focusWindow('pane-repos'); fetchGithubRepos(); } },
+      { label: 'Flip Business Card Side', icon: 'fa-repeat', action: () => { focusWindow('pane-card'); flipCard(); } },
+      { label: 'Download Business Card Assets (GitHub)', icon: 'fa-download', action: () => downloadBusinessCardSVG() }
+    ];
+
+    function toggleRofi() {
+      const modal = document.getElementById('rofi-modal');
+      const input = document.getElementById('rofi-search');
+      if (modal.classList.contains('hidden')) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        input.value = '';
+        renderRofiCommands(ROFI_COMMANDS);
+        setTimeout(() => input.focus(), 30);
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function closeRofiOnBackdrop(event) {
+      if (event.target.id === 'rofi-modal') {
+        toggleRofi();
+      }
+    }
+
+    function filterRofiCommands() {
+      const query = document.getElementById('rofi-search').value.toLowerCase().trim();
+      const filtered = ROFI_COMMANDS.filter(cmd => cmd.label.toLowerCase().includes(query));
+      renderRofiCommands(filtered);
+    }
+
+    function renderRofiCommands(commands) {
+      const list = document.getElementById('rofi-list');
+      list.innerHTML = '';
+      if (commands.length === 0) {
+        list.innerHTML = '<div class="px-3 py-4 text-center text-slate-500">No matching commands</div>';
+        return;
+      }
+      commands.forEach((cmd, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left px-3 py-2.5 rounded-xl flex items-center gap-3 transition cursor-pointer ${
+          idx === 0 ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'hover:bg-slate-800 text-slate-200 border border-transparent'
+        }`;
+        btn.innerHTML = `<i class="fa-solid ${cmd.icon} w-4 text-center text-rose-500"></i><span>${escapeHTML(cmd.label)}</span>`;
+        btn.onclick = () => {
+          toggleRofi();
+          cmd.action();
+        };
+        list.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // 7. UTILITIES, LIVE CLOCK & KEYBOARD SHORTCUTS
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('hypr-toast');
+      const msgEl = document.getElementById('hypr-toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    function updateClock() {
+      const clockEl = document.getElementById('local-clock');
+      if (!clockEl) return;
+      try {
+        const now = new Date();
+        const formatted = now.toLocaleTimeString('en-GB', {
+          timeZone: 'Europe/Bratislava',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+        clockEl.textContent = `${formatted} CET`;
+      } catch (e) {
+        const now = new Date();
+        clockEl.textContent = now.toTimeString().slice(0, 8);
+      }
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeXML(str) {
+      return escapeHTML(str);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      const isInput = tag === 'input' || tag === 'textarea';
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        toggleRofi();
+      } else if (!isInput && e.key === '/') {
+        e.preventDefault();
+        toggleRofi();
+      } else if (e.key === 'Escape') {
+        const modal = document.getElementById('rofi-modal');
+        if (modal && !modal.classList.contains('hidden')) {
+          toggleRofi();
+        }
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try { updateClock(); } catch (e) { console.error(e); }
+      setInterval(() => { try { updateClock(); } catch (e) {} }, 1000);
+
+      try { renderYeezusTracklist(); } catch (e) { console.error(e); }
+      try { updateYeezusUI(); } catch (e) { console.error(e); }
+      try { requestAnimationFrame(animateSynthWave); } catch (e) { console.error(e); }
+      setInterval(() => { try { tickYeezusPlayer(); } catch (e) {} }, 1000);
+
+      try { updateBusinessCard(); } catch (e) { console.error(e); }
+      try { fetchGithubRepos(true); } catch (e) { console.error(e); }
+    });
+  </script>
+</body>
+</html>
