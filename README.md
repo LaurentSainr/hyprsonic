@@ -1,6 +1,6 @@
-# Hyprsonic — Concorde-themed Hyprland dotfiles 
+# Hyprsonic — Concorde inspired Hyprland dotfiles 
 
-A sharp-edged, Concorde-themed Hyprland setup. Light theme on sunrise (Air France Concorde in a blue sky), dark theme by sunset (Concorde over an eclipse)
+A sharp-edged Hyprland setup. Light theme on sunrise (Air France Concorde in a blue sky), dark theme by sunset (Concorde over an eclipse)
 
 **Needs Hyprland 0.55 or newer** (the config is `hyprland.lua`; Hyprland moved from the old `hyprland.conf` format to Lua in 0.55).
 
