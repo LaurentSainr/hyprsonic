@@ -1,4 +1,4 @@
-# Hyprsonic — Concorde-themed Hyprland dotfiles (ThinkPad T14 Gen 2)
+# Hyprsonic — Concorde-themed Hyprland dotfiles 
 
 A sharp-edged, Concorde-themed Hyprland setup. Light theme on sunrise (Air France Concorde in a blue sky), dark theme by sunset (Concorde over an eclipse)
 
