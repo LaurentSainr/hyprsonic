@@ -1,0 +1,34 @@
+/* ~/.config/rofi/config.rasi — app launcher, square corners */
+@import "colors.rasi"
+
+configuration {
+  modi: "drun,run,window";
+  show-icons: true;
+  icon-theme: "Adwaita";
+  drun-display-format: "{name}";
+  display-drun: "Search";
+  display-run: "Run";
+  display-window: "Windows";
+}
+
+* { font: "Inter 13"; background-color: transparent; text-color: @fg; }
+
+window {
+  location: north;
+  anchor: north;
+  y-offset: 160px;
+  width: 640px;
+  background-color: @bg;
+  border: 1px;
+  border-color: @border;
+  border-radius: 0;
+}
+mainbox { padding: 0; children: [ inputbar, listview ]; }
+inputbar { padding: 16px 18px; spacing: 12px; border: 0 0 1px 0; border-color: @border; children: [ prompt, entry ]; }
+prompt { text-color: @dim; }
+entry { placeholder: "Search apps"; placeholder-color: @dim; }
+listview { lines: 8; columns: 1; scrollbar: false; fixed-height: true; padding: 6px; spacing: 2px; }
+element { padding: 8px 12px; spacing: 12px; border-radius: 0; }
+element-icon { size: 24px; }
+element selected.normal { background-color: @accent; text-color: #ffffff; }
+element alternate.normal, element normal.normal { background-color: transparent; }
