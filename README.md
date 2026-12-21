@@ -1,1 +1,2 @@
 grep -m1 '^deb .*trixie ' /etc/apt/sources.list | sed 's/trixie /trixie-backports /' | sudo tee /etc/apt/sources.list.d/backports.list && sudo apt update
+sudo apt install -y -t trixie-backports hyprland hypridle hyprlock hyprpaper waybar kitty wofi dunst grim slurp wl-clipboard brightnessctl playerctl jq libnotify-bin xdg-utils pipewire pipewire-pulse wireplumber xdg-desktop-portal-hyprland hyprpolkitagent fonts-noto python3-gi
