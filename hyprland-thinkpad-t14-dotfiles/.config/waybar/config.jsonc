@@ -1,0 +1,116 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 34,
+  "spacing": 3,
+  "margin-top": 2,
+  "margin-left": 6,
+  "margin-right": 6,
+  "margin-bottom": 0,
+  "reload_style_on_change": true,
+  "fixed-center": false,
+
+  "modules-left": [
+    "custom/power",
+    "custom/launcher",
+    "custom/theme",
+    "hyprland/workspaces"
+  ],
+  "modules-center": [
+    "hyprland/window"
+  ],
+  "modules-right": [
+    "tray",
+    "pulseaudio",
+    "hyprland/language",
+    "custom/control-center",
+    "clock",
+    "custom/keybinds"
+  ],
+
+  "custom/power": {
+    "format": "⏻",
+    "tooltip": true,
+    "tooltip-format": "Power / session options",
+    "on-click": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/power-menu-ui.sh'"
+  },
+
+  "custom/launcher": {
+    "format": "✈",
+    "tooltip": true,
+    "tooltip-format": "Open launcher (ALT+SPACE)",
+    "on-click": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/launcher.sh'"
+  },
+
+  "custom/theme": {
+    "exec": "bash $HOME/.config/waybar/scripts/theme-status.sh",
+    "return-type": "json",
+    "format": "{text}",
+    "interval": 5,
+    "signal": 8,
+    "on-click": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/theme-cycle.sh restart'",
+    "tooltip": true
+  },
+
+  "hyprland/workspaces": {
+    "format": "[{id}]",
+    "on-click": "activate",
+    "all-outputs": true,
+    "active-only": false,
+    "sort-by-number": true
+  },
+
+  "hyprland/window": {
+    "format": "{title}",
+    "max-length": 48,
+    "separate-outputs": true,
+    "rewrite": { "": "Desktop", "^$": "Desktop" }
+  },
+
+  "tray": {
+    "icon-size": 17,
+    "spacing": 5,
+    "show-passive-items": false,
+    "reverse-direction": false
+  },
+
+  "pulseaudio": {
+    "format": "VOL | {volume}%",
+    "format-muted": "VOL | MUTED",
+    "tooltip": true,
+    "tooltip-format": "{desc} ({volume}%)",
+    "on-click": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/volume.sh mute'",
+    "on-click-right": "/usr/bin/bash -c 'exec pavucontrol'",
+    "on-scroll-up": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/volume.sh up 2%'",
+    "on-scroll-down": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/volume.sh down 2%'",
+    "smooth-scrolling-threshold": 1
+  },
+
+  "hyprland/language": {
+    "format": "KB | {short}",
+    "tooltip": true,
+    "tooltip-format": "Keyboard layout: {long}",
+    "on-click": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/kb-menu.sh'"
+  },
+
+  "custom/control-center": {
+    "format": "☷",
+    "tooltip": true,
+    "tooltip-format": "Control Center",
+    "on-click": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/control-center-ui.sh'"
+  },
+
+  "clock": {
+    "interval": 30,
+    "format": "{:%H:%M}",
+    "format-alt": "{:%a %d %b %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>"
+  },
+
+  "custom/keybinds": {
+    "format": "☩",
+    "tooltip": true,
+    "tooltip-format": "Show keybinds",
+    "on-click": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/keybinds-help.sh'"
+  }
+}

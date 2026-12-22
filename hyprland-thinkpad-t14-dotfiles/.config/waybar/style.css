@@ -1,0 +1,156 @@
+/* Concorde Waybar: transparent full-width layer, only segmented modules visible. */
+@import "colors.css";
+@import "opacity.css";
+
+* {
+  border: none;
+  border-radius: 2px;
+  min-height: 0;
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", "Inter", monospace;
+  font-size: 11px;
+}
+
+window#waybar {
+  background: transparent;
+  color: @fg;
+  border: none;
+}
+
+tooltip {
+  background: @barbg;
+  color: @fg;
+  border: 1px solid @accent;
+  border-radius: 2px;
+}
+
+tooltip label {
+  color: @fg;
+  padding: 2px 4px;
+}
+
+#custom-launcher,
+#workspaces,
+#pulseaudio,
+#battery,
+#clock,
+#language,
+#custom-theme,
+#custom-eject,
+#custom-keybinds,
+#custom-control-center,
+#custom-power {
+  background: @waybar-surface;
+  color: @fg;
+  border: 1px solid @inactive;
+  padding: 0 7px;
+  margin: 3px 2px;
+}
+
+#custom-launcher {
+  padding: 0 10px;
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+#custom-launcher:hover,
+#custom-theme:hover,
+#custom-eject:hover,
+#custom-keybinds:hover,
+#custom-control-center:hover,
+#custom-power:hover,
+#pulseaudio:hover,
+#battery:hover,
+#clock:hover,
+#language:hover,
+#workspaces button:hover {
+  border-color: @accent;
+}
+
+#workspaces {
+  padding: 0 3px;
+}
+
+#workspaces button {
+  padding: 0 6px;
+  margin: 2px 1px;
+  color: @muted;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+}
+
+#workspaces button.urgent {
+  color: #F4F2F2;
+  background: @accent;
+  border-color: @accent;
+}
+
+#window {
+  background: transparent;
+  border: none;
+  color: @muted;
+  font-weight: 600;
+  padding: 0 6px;
+  margin: 3px 2px;
+}
+
+#pulseaudio.muted {
+  color: @muted;
+}
+
+#battery.warning {
+  border-color: @accent;
+}
+
+#battery.critical {
+  background: @accent;
+  color: #F4F2F2;
+  border-color: @accent;
+}
+
+#custom-theme {
+  min-width: 90px;
+}
+
+#custom-eject {
+  padding: 0 8px;
+  margin: 3px 1px;
+}
+
+#custom-eject.empty {
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  min-width: 0;
+}
+
+/* The tray has no capsule/background; it only occupies space for actual icons. */
+#tray {
+  background: @waybar-surface;
+  border: 1px solid @inactive;
+  border-radius: 2px;
+  padding: 0 5px;
+  margin: 3px 2px;
+  min-width: 20px;
+}
+
+#tray menu {
+  border: 1px solid @accent;
+  border-radius: 2px;
+  background: @barbg;
+  color: @fg;
+}
+
+
+
+#custom-keybinds,
+#custom-control-center,
+#custom-power {
+  padding: 0 9px;
+  font-weight: 700;
+}
+
+#custom-power {
+  margin-right: 4px;
+}

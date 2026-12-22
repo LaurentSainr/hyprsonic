@@ -1,0 +1,79 @@
+/* Concorde Rofi theme (dark default). Overwritten by theme-sync.sh */
+* {
+    bg: #262527;
+    bg-alt: #3A383A;
+    fg: #E6E4E4;
+    muted: #B6B3B5;
+    accent: #650A0B;
+    border: #5B595B;
+    background-color: transparent;
+    text-color: @fg;
+    font: "JetBrainsMono Nerd Font 12";
+}
+
+window {
+    location: center;
+    anchor: center;
+    width: 560px;
+    border: 1px;
+    border-color: @accent;
+    border-radius: 2px;
+    background-color: rgba(38, 37, 39, 0.94);
+    padding: 14px;
+}
+
+mainbox {
+    spacing: 10px;
+    children: [inputbar, listview];
+}
+
+inputbar {
+    spacing: 10px;
+    padding: 12px 14px;
+    background-color: @bg-alt;
+    border: 1px;
+    border-color: @border;
+    border-radius: 2px;
+    children: [prompt, entry];
+}
+
+prompt {
+    text-color: @accent;
+    str: "⌘";
+}
+
+entry {
+    placeholder: "Spotlight Search";
+    placeholder-color: @muted;
+}
+
+listview {
+    lines: 8;
+    columns: 1;
+    fixed-height: false;
+    spacing: 4px;
+    scrollbar: false;
+}
+
+element {
+    padding: 10px 12px;
+    border: 1px;
+    border-color: transparent;
+    border-radius: 2px;
+    background-color: transparent;
+}
+
+element selected.normal {
+    background-color: @accent;
+    text-color: #F4F2F2;
+    border-color: @accent;
+}
+
+element-text, element-icon {
+    background-color: transparent;
+    text-color: inherit;
+}
+
+element-text {
+    highlight: bold;
+}
