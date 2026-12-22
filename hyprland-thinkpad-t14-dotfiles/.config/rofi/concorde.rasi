@@ -1,79 +1,73 @@
-/* Concorde Rofi theme (dark default). Overwritten by theme-sync.sh */
 * {
-    bg: #262527;
-    bg-alt: #3A383A;
-    fg: #E6E4E4;
-    muted: #B6B3B5;
-    accent: #650A0B;
-    border: #5B595B;
-    background-color: transparent;
-    text-color: @fg;
-    font: "JetBrainsMono Nerd Font 12";
+  bg: #141416;
+  bg-alt: #1E1E22;
+  fg: #F2F2F4;
+  fg-muted: #9C9A9E;
+  slate: #5B595B;
+  concorde: #650A0B;
+  alert: #A61C1E;
+
+  background-color: transparent;
+  text-color: @fg;
+  font: "JetBrains Mono 11";
 }
 
 window {
-    location: center;
-    anchor: center;
-    width: 560px;
-    border: 1px;
-    border-color: @accent;
-    border-radius: 2px;
-    background-color: rgba(38, 37, 39, 0.94);
-    padding: 14px;
+  background-color: @bg;
+  border: 1px solid @slate;
+  border-radius: 0px;
+  padding: 14px;
 }
 
 mainbox {
-    spacing: 10px;
-    children: [inputbar, listview];
+  spacing: 10px;
+  children: [ inputbar, listview ];
 }
 
 inputbar {
-    spacing: 10px;
-    padding: 12px 14px;
-    background-color: @bg-alt;
-    border: 1px;
-    border-color: @border;
-    border-radius: 2px;
-    children: [prompt, entry];
+  background-color: @bg-alt;
+  border: 1px solid @slate;
+  padding: 8px 10px;
+  spacing: 8px;
+  children: [ prompt, entry ];
 }
 
 prompt {
-    text-color: @accent;
-    str: "⌘";
+  text-color: @fg;
+  background-color: @concorde;
+  padding: 2px 8px;
 }
 
 entry {
-    placeholder: "Spotlight Search";
-    placeholder-color: @muted;
+  placeholder-color: @fg-muted;
 }
 
 listview {
-    lines: 8;
-    columns: 1;
-    fixed-height: false;
-    spacing: 4px;
-    scrollbar: false;
+  lines: 8;
+  fixed-height: false;
+  spacing: 4px;
+  scrollbar: false;
 }
 
 element {
-    padding: 10px 12px;
-    border: 1px;
-    border-color: transparent;
-    border-radius: 2px;
-    background-color: transparent;
+  padding: 8px 10px;
+  background-color: transparent;
+}
+
+element normal.normal {
+  text-color: @fg;
+}
+
+element alternate.normal {
+  text-color: @fg;
 }
 
 element selected.normal {
-    background-color: @accent;
-    text-color: #F4F2F2;
-    border-color: @accent;
-}
-
-element-text, element-icon {
-    background-color: transparent;
-    text-color: inherit;
+  background-color: @bg-alt;
+  border: 1px solid @concorde;
+  text-color: @fg;
 }
 
 element-text {
-    highlight: bold;
+  highlight: bold #A61C1E;
 }

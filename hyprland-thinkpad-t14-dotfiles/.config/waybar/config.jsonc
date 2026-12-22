@@ -1,116 +1,85 @@
 {
   "layer": "top",
   "position": "top",
-  "height": 34,
-  "spacing": 3,
-  "margin-top": 2,
-  "margin-left": 6,
-  "margin-right": 6,
-  "margin-bottom": 0,
+  "height": 30,
+  "spacing": 6,
   "reload_style_on_change": true,
-  "fixed-center": false,
-
   "modules-left": [
-    "custom/power",
-    "custom/launcher",
-    "custom/theme",
-    "hyprland/workspaces"
+    "custom/apple",
+    "hyprland/workspaces",
+    "hyprland/window"
   ],
   "modules-center": [
-    "hyprland/window"
+    "clock"
   ],
   "modules-right": [
     "tray",
+    "network",
+    "bluetooth",
     "pulseaudio",
-    "hyprland/language",
+    "battery",
     "custom/control-center",
-    "clock",
-    "custom/keybinds"
+    "custom/power"
   ],
-
-  "custom/power": {
-    "format": "⏻",
-    "tooltip": true,
-    "tooltip-format": "Power / session options",
-    "on-click": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/power-menu-ui.sh'"
+  "custom/apple": {
+    "format": "",
+    "tooltip": false,
+    "on-click": "rofi -show drun -theme ~/.config/rofi/concorde.rasi"
   },
-
-  "custom/launcher": {
-    "format": "✈",
-    "tooltip": true,
-    "tooltip-format": "Open launcher (ALT+SPACE)",
-    "on-click": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/launcher.sh'"
-  },
-
-  "custom/theme": {
-    "exec": "bash $HOME/.config/waybar/scripts/theme-status.sh",
-    "return-type": "json",
-    "format": "{text}",
-    "interval": 5,
-    "signal": 8,
-    "on-click": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/theme-cycle.sh restart'",
-    "tooltip": true
-  },
-
   "hyprland/workspaces": {
-    "format": "[{id}]",
+    "format": "{name}",
     "on-click": "activate",
-    "all-outputs": true,
-    "active-only": false,
-    "sort-by-number": true
+    "all-outputs": true
   },
-
   "hyprland/window": {
-    "format": "{title}",
     "max-length": 48,
-    "separate-outputs": true,
-    "rewrite": { "": "Desktop", "^$": "Desktop" }
+    "separate-outputs": true
   },
-
-  "tray": {
-    "icon-size": 17,
-    "spacing": 5,
-    "show-passive-items": false,
-    "reverse-direction": false
-  },
-
-  "pulseaudio": {
-    "format": "VOL | {volume}%",
-    "format-muted": "VOL | MUTED",
-    "tooltip": true,
-    "tooltip-format": "{desc} ({volume}%)",
-    "on-click": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/volume.sh mute'",
-    "on-click-right": "/usr/bin/bash -c 'exec pavucontrol'",
-    "on-scroll-up": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/volume.sh up 2%'",
-    "on-scroll-down": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/volume.sh down 2%'",
-    "smooth-scrolling-threshold": 1
-  },
-
-  "hyprland/language": {
-    "format": "KB | {short}",
-    "tooltip": true,
-    "tooltip-format": "Keyboard layout: {long}",
-    "on-click": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/kb-menu.sh'"
-  },
-
-  "custom/control-center": {
-    "format": "☷",
-    "tooltip": true,
-    "tooltip-format": "Control Center",
-    "on-click": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/control-center-ui.sh'"
-  },
-
   "clock": {
-    "interval": 30,
-    "format": "{:%H:%M}",
-    "format-alt": "{:%a %d %b %H:%M}",
+    "format": "{:%a %d %b  %H:%M}",
     "tooltip-format": "<tt>{calendar}</tt>"
   },
-
-  "custom/keybinds": {
-    "format": "☩",
-    "tooltip": true,
-    "tooltip-format": "Show keybinds",
-    "on-click": "/usr/bin/bash -c 'exec /usr/bin/bash $HOME/.config/hypr/scripts/keybinds-help.sh'"
+  "tray": {
+    "spacing": 8
+  },
+  "network": {
+    "format-wifi": "󰖩  {signalStrength}%",
+    "format-ethernet": "󰈀  ETH",
+    "format-disconnected": "󰖪  Off",
+    "tooltip-format": "{ifname}: {ipaddr}/{cidr}"
+  },
+  "bluetooth": {
+    "format": "󰂯",
+    "format-disabled": "󰂲",
+    "format-connected": "󰂱  {device_alias}",
+    "tooltip-format": "{controller_alias}\t{controller_address}"
+  },
+  "pulseaudio": {
+    "format": "{icon}  {volume}%",
+    "format-muted": "󰝟  Muted",
+    "format-icons": {
+      "default": ["󰕿", "󰖀", "󰕾"]
+    },
+    "on-click": "pavucontrol"
+  },
+  "battery": {
+    "states": {
+      "warning": 25,
+      "critical": 10
+    },
+    "format": "{icon}  {capacity}%",
+    "format-charging": "󰂄  {capacity}%",
+    "format-plugged": "󰚥  {capacity}%",
+    "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "0", "1", "2", "󰁹"]
+  },
+  "custom/control-center": {
+    "format": "󰒓",
+    "tooltip": "Control Center",
+    "on-click": "bash ~/.config/hypr/scripts/control-center-ui.sh"
+  },
+  "custom/power": {
+    "format": "⏻",
+    "tooltip": "Power menu",
+    "on-click": "bash ~/.config/hypr/scripts/power-menu-ui.sh"
   }
 }

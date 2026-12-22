@@ -2,21 +2,25 @@
 set -euo pipefail
 
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
-LOCK_CONFIG="$CONFIG_HOME/hypr/hyprlock.conf"
-
-if command -v hyprctl >/dev/null 2>&1; then
-  ensure_sig="$(pgrep -x Hyprland 2>/dev/null | head -n 1 || true)"
-fi
+LOG_FILE="/tmp/lock-screen.log"
 
 if command -v hyprlock >/dev/null 2>&1; then
-  if [[ -f "$LOCK_CONFIG" ]]; then
-    exec hyprlock --config "$LOCK_CONFIG"
-  else
-    exec hyprlock
+  if pgrep -x hyprlock >/dev/null 2>&1; then
+    exit 0
   fi
+  hyprlock >>"$LOG_FILE" 2>&1 &
+  disown 2>>"$LOG_FILE" || true
+  exit 0
 fi
 
-if command -v notify-send >/dev/null 2>&1; then
-  notify-send -a "lockscreen" "Hyprlock unavailable" "Install hyprlock."
+if command -v swaylock >/dev/null 2>&1; then
+  if pgrep -x swaylock >/dev/null 2>&1; then
+    exit 0
+  fi
+  swaylock -f >>"$LOG_FILE" 2>&1 &
+  disown 2>>"$LOG_FILE" || true
+  exit 0
 fi
+
+echo "No supported screen locker found (hyprlock/swaylock)" >>"$LOG_FILE"
 exit 1

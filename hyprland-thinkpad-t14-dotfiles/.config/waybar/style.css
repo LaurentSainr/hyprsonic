@@ -1,156 +1,82 @@
-/* Concorde Waybar: transparent full-width layer, only segmented modules visible. */
-@import "colors.css";
-@import "opacity.css";
-
 * {
   border: none;
-  border-radius: 2px;
+  border-radius: 0;
+  font-family: "JetBrains Mono", "Symbols Nerd Font", monospace;
+  font-size: 12px;
   min-height: 0;
-  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", "Inter", monospace;
-  font-size: 11px;
 }
 
 window#waybar {
-  background: transparent;
-  color: @fg;
-  border: none;
+  background-color: rgba(20, 20, 22, 0.92);
+  color: #F2F2F4;
+  border-bottom: 1px solid #5B595B;
 }
 
-tooltip {
-  background: @barbg;
-  color: @fg;
-  border: 1px solid @accent;
-  border-radius: 2px;
-}
-
-tooltip label {
-  color: @fg;
-  padding: 2px 4px;
-}
-
-#custom-launcher,
-#workspaces,
-#pulseaudio,
-#battery,
-#clock,
-#language,
-#custom-theme,
-#custom-eject,
-#custom-keybinds,
-#custom-control-center,
-#custom-power {
-  background: @waybar-surface;
-  color: @fg;
-  border: 1px solid @inactive;
-  padding: 0 7px;
-  margin: 3px 2px;
-}
-
-#custom-launcher {
-  padding: 0 10px;
-  font-weight: 700;
-  margin-left: 4px;
-}
-
-#custom-launcher:hover,
-#custom-theme:hover,
-#custom-eject:hover,
-#custom-keybinds:hover,
-#custom-control-center:hover,
-#custom-power:hover,
-#pulseaudio:hover,
-#battery:hover,
-#clock:hover,
-#language:hover,
-#workspaces button:hover {
-  border-color: @accent;
+#custom-apple {
+  padding: 0 12px;
+  color: #F2F2F4;
+  background-color: #650A0B;
 }
 
 #workspaces {
-  padding: 0 3px;
+  margin: 0 4px;
 }
 
 #workspaces button {
-  padding: 0 6px;
-  margin: 2px 1px;
-  color: @muted;
+  padding: 0 8px;
+  color: #C8C6C8;
   background: transparent;
-  border: 1px solid transparent;
-  border-radius: 2px;
+}
+
+#workspaces button.active {
+  color: #F2F2F4;
+  background-color: #5B595B;
 }
 
 #workspaces button.urgent {
-  color: #F4F2F2;
-  background: @accent;
-  border-color: @accent;
+  background-color: #A61C1E;
+  color: #F2F2F4;
 }
 
 #window {
-  background: transparent;
-  border: none;
-  color: @muted;
+  padding: 0 10px;
+  color: #C8C6C8;
+}
+
+#clock {
+  padding: 0 12px;
+  color: #F2F2F4;
   font-weight: 600;
-  padding: 0 6px;
-  margin: 3px 2px;
 }
 
-#pulseaudio.muted {
-  color: @muted;
-}
-
-#battery.warning {
-  border-color: @accent;
-}
-
-#battery.critical {
-  background: @accent;
-  color: #F4F2F2;
-  border-color: @accent;
-}
-
-#custom-theme {
-  min-width: 90px;
-}
-
-#custom-eject {
-  padding: 0 8px;
-  margin: 3px 1px;
-}
-
-#custom-eject.empty {
-  padding: 0;
-  margin: 0;
-  border: none;
-  background: transparent;
-  min-width: 0;
-}
-
-/* The tray has no capsule/background; it only occupies space for actual icons. */
-#tray {
-  background: @waybar-surface;
-  border: 1px solid @inactive;
-  border-radius: 2px;
-  padding: 0 5px;
-  margin: 3px 2px;
-  min-width: 20px;
-}
-
-#tray menu {
-  border: 1px solid @accent;
-  border-radius: 2px;
-  background: @barbg;
-  color: @fg;
-}
-
-
-
-#custom-keybinds,
+#tray,
+#network,
+#bluetooth,
+#pulseaudio,
+#battery,
 #custom-control-center,
 #custom-power {
   padding: 0 9px;
-  font-weight: 700;
+  color: #F2F2F4;
 }
 
-#custom-power {
-  margin-right: 4px;
+#battery.warning {
+  color: #D4A017;
+}
+
+#battery.critical {
+  color: #F2F2F4;
+  background-color: #A61C1E;
+}
+
+#network.disconnected,
+#bluetooth.disabled,
+#pulseaudio.muted {
+  color: #8E8C8E;
+}
+
+#custom-control-center:hover,
+#custom-power:hover,
+#custom-apple:hover {
+  background-color: #650A0B;
 }

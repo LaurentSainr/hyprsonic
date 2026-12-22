@@ -3,12 +3,12 @@ set -euo pipefail
 
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 GRID_THEME="$CONFIG_HOME/hypr/scripts/control-center-grid.rasi"
-
+LOG_FILE="/tmp/control-center.log"
 wifi_status() {
   if command -v nmcli >/dev/null 2>&1; then
-    radio="$(nmcli -t -f WIFI radio 2>/dev/null || true)"
+    radio="$(timeout 0.6 nmcli -t -f WIFI radio 2>/dev/null || true)"
     [[ "$radio" == enabled ]] || { printf 'Off'; return; }
-    ssid="$(nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device status 2>/dev/null | awk -F: '$2=="wifi" && $3=="connected" {print $4; exit}')"
+    ssid="$(timeout 0.6 nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device status 2>/dev/null | awk -F: '$2=="wifi" && $3=="connected" {print $4; exit}')"
     [[ -n "$ssid" ]] && printf 'On · %s' "$ssid" || printf 'On'
   else
     printf 'Unavailable'
@@ -17,7 +17,7 @@ wifi_status() {
 
 bluetooth_status() {
   if command -v bluetoothctl >/dev/null 2>&1; then
-    state="$(bluetoothctl show 2>/dev/null | awk '/Powered:/ {print $2; exit}')"
+    state="$(timeout 0.6 bluetoothctl show 2>/dev/null | awk '/Powered:/ {print $2; exit}')"
     [[ "$state" == yes ]] && printf 'On' || printf 'Off'
   else
     printf 'Unavailable'
@@ -74,12 +74,14 @@ choice="$(printf '%s\n' \
   "󰍹  Display · $brightness%" \
   "󰓃  Sound · $volume%" \
   "󰐥  Power Menu" \
-  | rofi -dmenu -i -no-custom -p "" -theme "$GRID_THEME" 2>/dev/null || true)"
+  | rofi -dmenu -i -no-custom -p "" -theme "$GRID_THEME" 2>>"$LOG_FILE" || true)"
 
 case "$choice" in
   *"Wi-Fi"*)
-    if command -v nmcli >/dev/null 2>&1; then
-      radio="$(nmcli -t -f WIFI radio 2>/dev/null || true)"
+    if [[ -x "$CONFIG_HOME/hypr/scripts/network-menu.sh" ]]; then
+      exec bash "$CONFIG_HOME/hypr/scripts/network-menu.sh"
+    elif command -v nmcli >/dev/null 2>&1; then
+      radio="$(timeout 0.6 nmcli -t -f WIFI radio 2>>"$LOG_FILE" || true)"
       [[ "$radio" == enabled ]] && nmcli radio wifi off >/dev/null 2>&1 || nmcli radio wifi on >/dev/null 2>&1 || true
     fi
     ;;
