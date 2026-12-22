@@ -1,6 +1,0 @@
-/* Default solid workspace selection. Updated by toggle-opacity.sh. */
-#workspaces button.active {
-  background: @accent;
-  border-color: @accent;
-  color: #F4F2F2;
-}
