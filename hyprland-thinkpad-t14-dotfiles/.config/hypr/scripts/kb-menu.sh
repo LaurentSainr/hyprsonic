@@ -10,7 +10,7 @@ raw="$(hyprctl getoption input:kb_layout -j 2>/dev/null | sed -n 's/.*"str"[[:sp
 
 IFS=',' read -r -a layouts <<< "$raw"
 
-choice="$(printf '%s\n' "${layouts[@]}" | rofi -dmenu -i -no-custom -p "KB Layout" -theme "$ROFI_THEME" -theme-str 'window {width: 300px; padding: 12px;} listview {fixed-height: false; lines: 6; spacing: 3px; scrollbar: false;} element {padding: 8px 10px;}' 2>/dev/null || true)"
+choice="$(printf '%s\n' "${layouts[@]}" | rofi -dmenu -i -no-custom -p "KB" -theme "$ROFI_THEME" -theme-str 'window {location: northeast; anchor: northeast; x-offset: -115px; y-offset: 36px; width: 180px; padding: 6px;} inputbar {enabled: false;} listview {fixed-height: false; lines: 6; spacing: 2px; scrollbar: false;} element {padding: 6px 8px;}' 2>/dev/null || true)"
 [[ -n "$choice" ]] || exit 0
 
 for i in "${!layouts[@]}"; do
