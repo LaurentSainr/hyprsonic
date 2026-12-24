@@ -5,13 +5,24 @@
 
 # Background and general settings
 desktop-color: "#000000"
+desktop-image: "background.png"
 title-text: ""
 terminal-font: "font.pf2"
 terminal-left: "5%"
-terminal-top: "80%"
-terminal-width: "100%"
-terminal-height: "100%"
+terminal-top: "66%"
+terminal-width: "90%"
+terminal-height: "24%"
 
+# Upper artwork frame (replace filename with your Matrix/Morpheus image)
++ image {
+    left = 15%
+    top = 4%
+    width = 70%
+    height = 58%
+    file = "morpheus.png"
+}
+
+# Always-visible compact boot menu at the bottom
 + boot_menu {
     left = 5%
     top = 66%
@@ -29,3 +40,15 @@ terminal-height: "100%"
     item_spacing = 2
 }
 
+# Selected entry text pinned to the bottom edge
++ label {
+    id = "__menu_selection__"
+    left = 5%
+    top = 92%
+    width = 90%
+    height = 5%
+    align = "center"
+    text = "%s"
+    color = "#00FF41"
+    font = "font.pf2"
+}
